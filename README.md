@@ -1,104 +1,208 @@
 # PropPulse BI — Real Estate Data Analytics Dashboard
 
-An interactive, Power BI-inspired **Real Estate Data Analytics Dashboard** built with **React, TypeScript, Tailwind CSS, Recharts, and Lucide React**. Designed as a production-grade data analyst portfolio project featuring dynamic KPIs, multi-dimensional market filtering, automated CSV validation & cleaning, an in-browser SQL analytics workbench, and automated business insights.
+![Deploy to GitHub Pages](https://github.com/harshithamadasu-05/Real-Estate-Data-Analytics-Dashboard/actions/workflows/deploy.yml/badge.svg)
+![React](https://img.shields.io/badge/React-18-149ECA?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-Vitest-6E9F18?logo=vitest&logoColor=white)
 
----
+PropPulse BI is an interactive, Power BI-inspired real estate analytics dashboard. It combines dynamic KPIs, market filters, data visualizations, CSV data management, an in-browser SQL workbench, property drill-downs, and automated business insights.
 
-## Key Features
+**Live application:** https://harshithamadasu-05.github.io/Real-Estate-Data-Analytics-Dashboard/
 
-### 1. Dynamic Executive KPIs
-All KPIs recalculate instantaneously from the active dataset and filter selection:
-- **Total Properties** & total portfolio valuation
-- **Total Sales** & closed conversion rate
-- **Average Property Price**
-- **Median Property Price**
-- **Average Price per Square Foot**
-- **Total Revenue** (closed sales volume)
+**GitHub repository:** https://github.com/harshithamadasu-05/Real-Estate-Data-Analytics-Dashboard
 
-### 2. Six Interactive Recharts Visualizations
-1. **Property Sales by Month** (Line Chart — Sold Units vs. Total Listings)
-2. **Average Property Price by Location** (Bar Chart — Mean vs. Median Valuation)
-3. **Property Type Distribution** (Donut/Pie Chart with % shares)
-4. **Price Distribution** (Histogram across dynamic price brackets)
-5. **Sales Performance by Property Type** (Dual-axis Bar Chart — Revenue & Sold Units)
-6. **Property Price vs. Area** (Color-coded Scatter Plot by Property Type)
+> The bundled 240-record dataset is deterministically generated synthetic data for demonstration purposes. It is not based on real MLS or transaction records.
 
-### 3. Multi-Page BI Navigation & Global Slicers
-- **Pages:** `Overview`, `Property Analysis`, `Location Analysis`, `Sales Trends`, `Data Management`, and `Insights & Recommendations`.
-- **Filters:** Location (multi-select), Property Type (multi-select), Price Range (min/max), Bedrooms (`All`, `1`–`4`, `5+`), Status (`Sold`, `Pending`, `Active`), Date Range, keyword search, and a one-click **Reset Filters** button.
-- **Persistence:** Active page, filters, and table sort preferences persist in `localStorage`.
+## Screenshots
 
-### 4. CSV Upload, Validation & Data Cleaning
-- Upload custom `.csv` datasets with drag-and-drop or file picker.
-- **Schema Validation:** Verifies all 10 required columns (`Property_ID`, `Location`, `Property_Type`, `Bedrooms`, `Bathrooms`, `Area_SqFt`, `Price`, `Price_Per_SqFt`, `Sale_Date`, `Status`).
-- **Automated Data Quality Diagnostics:** Reports missing cells per column, detects and removes duplicate `Property_ID` rows, imputes missing `Price_Per_SqFt` values from `Price / Area_SqFt`, normalizes currency/date formats, and surfaces clear error/warning logs.
-- **Exports:** Download filtered data as `.csv` or export an executive Markdown BI report (`.md`).
+### Executive market overview
 
-### 5. SQL Integration & Workbench
-- **In-Browser SQL Workbench:** Execute live `SELECT`, `WHERE`, `GROUP BY`, `ORDER BY`, `LIMIT`, and aggregate (`COUNT`, `AVG`, `SUM`, `MIN`, `MAX`) queries directly against the active `properties` table.
-- **Warehouse SQL Scripts:** Production-ready PostgreSQL/SQLite DDL and analytical queries in [`sql/schema.sql`](sql/schema.sql) and [`sql/analytics_queries.sql`](sql/analytics_queries.sql).
+![Executive market overview](docs/overview.png)
 
-### 6. Synthetic Sample Dataset Disclaimer
-The bundled 240-record dataset (`SYN-1001` through `SYN-1240`) is **deterministically generated synthetic sample data** for demonstration and testing purposes only. It does not represent real-world MLS transactions.
+### Data management and SQL workbench
 
----
+![Data management and SQL workbench](docs/data-management.png)
 
-## Tech Stack
+### Automated insights
 
-| Layer | Technology |
+![Automated insights](docs/insights.png)
+
+## Features
+
+### Executive analytics
+
+- Six dynamic KPI cards for portfolio count, valuation, sales, average and median price, price per square foot, and closed revenue.
+- Six interactive Recharts visualizations covering monthly sales, location pricing, property types, price distribution, sales performance, and price versus area.
+- Location, property type, price range, bedroom, status, date, and keyword filters.
+- Searchable, sortable, paginated property inventory.
+- Property detail drill-down with location benchmarks.
+- CSV and Markdown report exports.
+
+### Data management
+
+- Drag-and-drop or file-picker CSV upload.
+- Schema validation for all required property fields.
+- Missing-value diagnostics and duplicate `Property_ID` detection.
+- Automatic removal of duplicate records.
+- Missing `Price_Per_SqFt` calculation from price and area.
+- Currency and date normalization.
+- Reset from custom data back to the synthetic sample.
+
+### SQL and insights
+
+- In-browser SQL workbench supporting common `SELECT`, `WHERE`, `GROUP BY`, `ORDER BY`, `LIMIT`, and aggregate operations.
+- PostgreSQL/SQLite-ready warehouse schema and analytical query examples.
+- Automated location, property type, sales seasonality, valuation, and pricing insights.
+- Filter and navigation preferences persisted in `localStorage`.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[Browser User] --> APP[React Application]
+    APP --> FP[Filter and Navigation State]
+    FP --> ANALYTICS[Analytics Engine]
+    ANALYTICS --> KPIs[KPI Calculations]
+    ANALYTICS --> CHARTS[Chart Data]
+    ANALYTICS --> INSIGHTS[Business Insights]
+    APP --> CSV[CSV Processor]
+    CSV --> VALIDATION[Validation and Cleaning]
+    VALIDATION --> DATA[(In-Memory Property Dataset)]
+    DATA --> ANALYTICS
+    DATA --> SQL[In-Browser SQL Engine]
+    SQL --> RESULT[Query Results]
+    APP --> EXPORT[CSV and Markdown Exports]
+    APP --> LS[(localStorage)]
+```
+
+### Runtime flow
+
+1. The application starts with the bundled synthetic dataset.
+2. Global filters and page state are stored in React state and synchronized with `localStorage`.
+3. The analytics utility derives filtered records, KPIs, chart series, location metrics, and insights.
+4. CSV uploads pass through schema validation and cleaning before replacing the active in-memory dataset.
+5. The SQL engine executes supported queries against the active `properties` table.
+6. Filtered data can be exported as CSV or as a Markdown executive report.
+
+## Technology Stack
+
+| Area | Technology |
 | --- | --- |
-| Frontend | React 18, TypeScript 5, Vite 6 |
+| UI | React 18, TypeScript 5 |
+| Build tooling | Vite 6 |
 | Styling | Tailwind CSS 3 |
-| Visualizations | Recharts |
+| Charts | Recharts 2 |
 | Icons | Lucide React |
-| SQL & Data Engine | Custom TypeScript CSV, Analytics & SQL Engine |
+| Data processing | Custom TypeScript CSV, validation, analytics, and SQL engines |
 | Testing | Vitest |
-
----
+| Deployment | GitHub Actions and GitHub Pages |
 
 ## Getting Started
 
+### Prerequisites
+
+- Node.js 20 or newer
+- npm 10 or newer
+- Git
+
+### Local setup
+
 ```bash
-# 1. Install dependencies
-npm install
-
-# 2. Start local development server
+git clone https://github.com/harshithamadasu-05/Real-Estate-Data-Analytics-Dashboard.git
+cd Real-Estate-Data-Analytics-Dashboard
+npm ci
 npm run dev
-
-# 3. Run automated test suite
-npm test
-
-# 4. Build for production
-npm run build
 ```
 
----
+Open the local URL printed by Vite, normally `http://localhost:5173/`.
+
+### Available scripts
+
+```bash
+npm run dev        # Start the development server
+npm run build      # Type-check and build the production bundle
+npm run preview    # Preview the production bundle locally
+npm test           # Run the Vitest suite once
+npm run test:watch # Run Vitest in watch mode
+```
+
+### Custom CSV format
+
+The CSV importer requires these columns:
+
+```text
+Property_ID
+Location
+Property_Type
+Bedrooms
+Bathrooms
+Area_SqFt
+Price
+Price_Per_SqFt
+Sale_Date
+Status
+```
+
+Recommended data formats:
+
+- `Sale_Date`: `YYYY-MM-DD`
+- `Status`: `Sold`, `Pending`, or `Active`
+- Currency values may include `$` and thousands separators.
+
+## Deployment
+
+The repository includes [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml). Every push to `main`:
+
+1. Checks out the repository.
+2. Installs dependencies with `npm ci`.
+3. Builds the application with `npm run build`.
+4. Uploads `dist` as a GitHub Pages artifact.
+5. Deploys the artifact through GitHub Pages.
+
+Vite is configured with the repository base path `/Real-Estate-Data-Analytics-Dashboard/`.
+
+### Enable GitHub Pages
+
+1. Open the repository **Settings** page.
+2. Select **Pages** under **Code and automation**.
+3. Set **Source** to **GitHub Actions**.
+4. Push to `main` or manually run **Deploy to GitHub Pages** from the Actions tab.
+
+The deployed site is available at:
+
+https://harshithamadasu-05.github.io/Real-Estate-Data-Analytics-Dashboard/
 
 ## Project Structure
 
 ```text
+├── .github/workflows/deploy.yml
+├── docs/
+│   ├── overview.png
+│   ├── data-management.png
+│   └── insights.png
 ├── sql/
-│   ├── schema.sql                # PostgreSQL/SQLite table DDL & indexes
-│   └── analytics_queries.sql     # Executive SQL analytics queries
+│   ├── schema.sql
+│   └── analytics_queries.sql
 ├── src/
 │   ├── components/
-│   │   ├── ChartsSuite.tsx       # All 6 interactive Recharts visualizations
-│   │   ├── DataManagementPanel.tsx # CSV ingestion, cleaning report & SQL Workbench
-│   │   ├── FilterBar.tsx         # Global interactive market slicers
-│   │   ├── InsightsPanel.tsx     # Business-language insights & recommendations
-│   │   ├── KpiGrid.tsx           # Dynamic 6-card KPI summary
-│   │   ├── PropertyDetailModal.tsx # Property drill-down & city benchmark modal
-│   │   ├── PropertyTable.tsx     # Searchable, sortable, paginated inventory table
-│   │   └── Sidebar.tsx           # Responsive 6-page navigation sidebar
+│   │   ├── ChartsSuite.tsx
+│   │   ├── DataManagementPanel.tsx
+│   │   ├── FilterBar.tsx
+│   │   ├── InsightsPanel.tsx
+│   │   ├── KpiGrid.tsx
+│   │   ├── PropertyDetailModal.tsx
+│   │   ├── PropertyTable.tsx
+│   │   └── Sidebar.tsx
 │   ├── data/
-│   │   └── sampleDataset.ts      # Deterministic 240-record synthetic dataset
+│   │   └── sampleDataset.ts
 │   ├── types/
-│   │   └── realEstate.ts         # Core TypeScript domain models
+│   │   └── realEstate.ts
 │   ├── utils/
-│   │   ├── analytics.ts          # Filtering, KPIs, aggregations & insights engine
-│   │   ├── csvProcessor.ts       # RFC-4180 CSV parser, validator & exporter
-│   │   ├── formatters.ts         # Currency, compact number & date formatters
-│   │   └── sqlEngine.ts          # In-browser SQL query executor & presets
+│   │   ├── analytics.ts
+│   │   ├── csvProcessor.ts
+│   │   ├── formatters.ts
+│   │   └── sqlEngine.ts
 │   ├── App.tsx
 │   ├── index.css
 │   └── main.tsx
@@ -110,4 +214,12 @@ npm run build
 ├── tailwind.config.js
 ├── tsconfig.json
 └── vite.config.ts
+```
+
+## Testing
+
+The test suite covers analytics calculations, CSV parsing and cleaning, and SQL query behavior.
+
+```bash
+npm test
 ```
